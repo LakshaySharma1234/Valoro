@@ -1,0 +1,36 @@
+services:
+  django:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    env_file:
+      - ${VALORO_SERVER_ENV_FILE:?Path to the server-only environment file}
+    volumes:
+      - django_static:/srv/valoro/static
+      - product_media:/srv/valoro/media
+    restart: unless-stopped
+  storefront:
+    build:
+      context: ..
+      dockerfile: deploy/frontend.Dockerfile
+    restart: unless-stopped
+  ingress:
+    image: caddy:2.11-alpine
+    environment:
+      VALORO_DOMAIN: ${VALORO_DOMAIN:?Public hostname for this environment}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - django_static:/srv/valoro/static:ro
+      - product_media:/srv/valoro/media:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [django, storefront]
+    restart: unless-stopped
+volumes:
+  django_static:
+  product_media:
+  caddy_data:
+  caddy_config:

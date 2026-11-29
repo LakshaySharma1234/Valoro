@@ -1,0 +1,7 @@
+{% extends "admin/change_form.html" %}
+{% block object-tools-items %}
+  {{ block.super }}
+  {% for label, url in order_operations %}
+    <li><a href="{{ url }}">{{ label }}</a></li>
+  {% endfor %}
+{% endblock %}

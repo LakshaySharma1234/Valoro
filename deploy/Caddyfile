@@ -1,0 +1,29 @@
+{$VALORO_DOMAIN} {
+	header {
+		Referrer-Policy "same-origin"
+		X-Content-Type-Options "nosniff"
+	}
+	@django path /api/* /admin /admin/*
+	handle @django {
+		request_body {
+			max_size 10MB
+		}
+		reverse_proxy django:8000 {
+			header_up X-Forwarded-Proto https
+			header_up -Forwarded
+			header_up -X-Forwarded-Host
+			header_up X-Valoro-Client-IP {http.request.remote.host}
+		}
+	}
+	handle_path /django-static/* {
+		root * /srv/valoro/static
+		file_server
+	}
+	handle_path /media/* {
+		root * /srv/valoro/media
+		file_server
+	}
+	handle {
+		reverse_proxy storefront:3000
+	}
+}

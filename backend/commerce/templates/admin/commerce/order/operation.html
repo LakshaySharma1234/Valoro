@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+  <p>Order <a href="{% url 'admin:commerce_order_change' order.pk %}">{{ order.pk }}</a></p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="submit" value="{{ title }}">
+  </form>
+{% endblock %}
